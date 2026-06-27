@@ -6,6 +6,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -72,9 +73,9 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent> {
             undoShapes.clear();
             cutAndCopyShapes.clear();
         } else if (feature.equals("Save")) {
-            saveShapesToFile(model.getShapes(), "shapes.txt");
+            saveDrawingAs();
         } else if (feature.equals("Open")) {
-            loadFile("shapes.txt");
+            openDrawing();
         } else if (feature.equals("Undo")) {
             Shape lastShape = model.deleteLastShape();
             if (lastShape != null) {
@@ -147,9 +148,37 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent> {
         }
     }
 
-    public void saveShapesToFile(ArrayList<Shape> shapes, String filename) {
+    private void saveDrawingAs() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save Drawing");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Canvas Drawing Files", "*.canvas")
+        );
+        fileChooser.setInitialFileName("drawing.canvas");
+
+        File selectedFile = fileChooser.showSaveDialog(this.getScene().getWindow());
+
+        if (selectedFile != null) {
+            saveShapesToFile(model.getShapes(), selectedFile);
+        }
+    }
+
+    private void openDrawing() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Drawing");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Canvas Drawing Files", "*.canvas")
+        );
+
+        File selectedFile = fileChooser.showOpenDialog(this.getScene().getWindow());
+
+        if (selectedFile != null) {
+            loadFile(selectedFile);
+        }
+    }
+
+    public void saveShapesToFile(ArrayList<Shape> shapes, File file) {
         try {
-            File file = new File(filename);
             if (!file.exists()) {
                 file.createNewFile();
             }
@@ -165,9 +194,8 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent> {
         }
     }
 
-    public void loadFile(String filename) {
+    public void loadFile(File file) {
         try {
-            File file = new File(filename);
             if (!file.exists()) {
                 System.out.println("File does not exist.");
                 return;
